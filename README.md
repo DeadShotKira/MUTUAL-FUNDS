@@ -1,193 +1,141 @@
-# AURA | 3D Mutual Fund Portfolio Intelligence
+<div align="center">
 
-A production-grade, personal mutual fund portfolio dashboard built with **React, TypeScript, Vite, Tailwind CSS, Three.js (React Three Fiber & Drei), and Netlify Serverless Functions**.
+# ✦ AURA
+### 3D Mutual Fund Portfolio Intelligence
 
-Integrates seamlessly with your existing Google Sheets mutual fund tracker and AMFI historical backfill system while strictly maintaining **Zero-Cost Hosting ($0.00 / month)** on the **Netlify Free Tier**.
+**A more visual way to understand your mutual fund portfolio.**
+
+AURA transforms portfolio data into an interactive investment universe — bringing fund-level signals, historical NAV movement, and portfolio context together in one immersive dashboard.
+
+<br />
+
+![React](https://img.shields.io/badge/React-UI?style=for-the-badge&logo=react&logoColor=61DAFB&labelColor=101522&color=202B40)
+![TypeScript](https://img.shields.io/badge/TypeScript-Language?style=for-the-badge&logo=typescript&logoColor=3178C6&labelColor=101522&color=202B40)
+![Three.js](https://img.shields.io/badge/Three.js-3D%20visuals?style=for-the-badge&logo=threedotjs&logoColor=white&labelColor=101522&color=202B40)
+![Vite](https://img.shields.io/badge/Vite-Tooling?style=for-the-badge&logo=vite&logoColor=646CFF&labelColor=101522&color=202B40)
+![Netlify](https://img.shields.io/badge/Netlify-Functions?style=for-the-badge&logo=netlify&logoColor=00C7B7&labelColor=101522&color=202B40)
+
+<br />
+
+*Portfolio data meets spatial design, practical analytics, and a little bit of cosmic inspiration.*
+
+</div>
 
 ---
 
-## 🌟 Key Highlights
+## ◈ The idea
 
-- **Interactive 3D Investment Universe**: Three.js / React Three Fiber interactive solar system where the central luminous star represents overall portfolio health, and 10 orbiting nodes represent your mutual funds with real-time color-coded alert signals, valuations, and interactive click/hover states. Includes an automatic 2D interactive radar fallback.
-- **Strictly Zero-Cost Architecture**: Built exclusively for the **Netlify Free Plan** (300 build credits/month). Zero paid databases, zero paid third-party APIs, zero subscriptions. Your Google Sheets remains the single source of truth.
-- **Total Protection for Existing Google Apps Script**: The web app uses a dedicated read-only adapter (`DashboardApi.gs`). It **never** writes to or modifies your sheets, and never interferes with daily AMFI fetchers, triggers, or email notifications.
-- **Server-Side Google Identity Services Authentication**: Secure Google One-Tap / OAuth sign-in. Verified on the serverless backend against an authorized email allowlist (`DASHBOARD_ALLOWED_EMAILS`), issuing encrypted `HttpOnly`, `SameSite=Lax`, `Secure` session cookies.
-- **Smart Serverless Caching**: 90-second in-memory caching on Netlify serverless functions conserves monthly credits and ensures lightning-fast sub-second dashboard rendering without hitting Apps Script quota limits.
-- **Algorithmic Buy-on-Dip Matrix**: Highlights funds trading at significant discounts (≥ 2.0% dip from 10-day peaks) alongside 10-day highs/lows and historical purchase averages.
-- **Interactive Historical Analytics Drawer**: Slide-over drawer with high-resolution historical NAV charts powered by Recharts, supporting 1M, 3M, 6M, 1Y, and ALL time horizons.
+Most portfolio trackers present investments as rows, numbers, and charts. AURA takes a different approach.
 
----
+It turns a collection of mutual funds into an **interactive 3D investment universe**. The portfolio sits at the centre, while each tracked fund occupies its own orbit. Visual signals make it easier to spot movement and areas worth a closer look, while focused analytics provide the detail behind the bigger picture.
 
-## 🏗 System Architecture
+AURA is built as a personal portfolio intelligence dashboard, with **Google Sheets remaining the source of truth** for the underlying tracking data.
+
+## ✧ Explore the dashboard
+
+### The 3D investment universe
+
+The centre of the experience is a Three.js-powered solar-system visualisation:
+
+- A luminous central object represents the overall portfolio.
+- Ten orbiting fund nodes represent the tracked mutual funds.
+- Colour-coded visual states help distinguish fund-level signals.
+- Hover and click interactions make individual funds explorable.
+- An interactive 2D radar view provides an alternative to the 3D scene.
+
+### The dip & range matrix
+
+A compact analytical view helps surface funds that may deserve attention:
+
+- Highlights a fund when its NAV is at least **2% below its 10-day peak**.
+- Shows 10-day highs and lows for short-term context.
+- Includes historical purchase averages for comparison.
+
+These are mathematical observations from the tracked data — not predictions or buy/sell instructions.
+
+### Historical NAV explorer
+
+Every fund can be explored beyond its latest value through an interactive historical chart. Switch between multiple time horizons to see how its NAV has moved:
+
+`1M` · `3M` · `6M` · `1Y` · `ALL`
+
+The historical view is designed to make longer-term movement accessible without crowding the main portfolio screen.
+
+## ⌘ How the pieces connect
+
+AURA separates the dashboard experience from the existing portfolio data workflow. The web application reads through a dedicated Apps Script adapter; it does not need to become the system that stores or maintains the underlying records.
 
 ```mermaid
-flowchart LR
-    A["User Browser\n(Google Sign-In)"] -->|"HTTPS / Cookie"| B["Netlify CDN &\nServerless Functions"]
-    B -->|"auth-google.ts"| C["Google Identity Services\n(Token Verification)"]
-    B -->|"dashboard.ts\n(90s Memory Cache)"| D["Apps Script Web App\n(DashboardApi.gs)"]
-    D -->|"Read-Only Extraction"| E["Google Sheets\n(10 Fund Sheets)"]
-    
-    subgraph Zero-Cost Netlify Free
-        B
-    end
-    
-    subgraph Protected Google Workspace
-        D
-        E
-    end
+flowchart TD
+    U([User]) --> UI[React Dashboard\n3D Universe · Analytics · NAV Charts]
+    UI -->|Google sign-in| AUTH[Netlify Authentication Function]
+    UI --> API[Netlify Dashboard Function\nShort-lived Cache]
+    AUTH -.-> GIS[Google Identity Services]
+    API --> GAS[Google Apps Script\nRead-only Dashboard API]
+    GAS --> SHEETS[(Google Sheets\nPortfolio & NAV History)]
+
+    classDef user fill:#172033,stroke:#8aa4ff,color:#f5f7ff,stroke-width:1.5px;
+    classDef app fill:#1b2940,stroke:#62d6c5,color:#f5f7ff,stroke-width:1.5px;
+    classDef data fill:#302746,stroke:#bd9cff,color:#f5f7ff,stroke-width:1.5px;
+    class U user;
+    class UI,AUTH,API app;
+    class GIS,GAS,SHEETS data;
 ```
 
----
+**The guiding principle:** keep the existing data workflow intact and make the dashboard a read-only intelligence layer on top of it.
 
-## 📋 The 10 Tracked Mutual Funds
+## ◌ The tracked fund universe
 
-| # | AMFI Scheme Code | Google Sheet Name | Mutual Fund Name | Category |
-|---|---|---|---|---|
-| 1 | `118989` | `HDFC-M-FundData` | HDFC Mid-Cap Opportunities Fund | Mid Cap Fund |
-| 2 | `148519` | `Nippon-S-250-FundData` | Nippon India Nifty Smallcap 250 Index Fund | Small Cap Index |
-| 3 | `118633` | `Nippon-Large-FundData` | Nippon India Large Cap Fund | Large Cap Fund |
-| 4 | `127042` | `MO-M-FundData` | Motilal Oswal Midcap Fund | Mid Cap Fund |
-| 5 | `118666` | `Nippon-G-M-FundData` | Nippon India Growth Fund | Mid Cap Fund |
-| 6 | `119721` | `SBI-L&M-FundData` | SBI Large & Midcap Fund | Large & Mid Cap |
-| 7 | `120586` | `ICICI-Pru-Large-FundData` | ICICI Prudential Bluechip Fund | Large Cap Fund |
-| 8 | `119774` | `Kotak-M-FundData` | Kotak Emerging Equity Fund | Mid Cap Fund |
-| 9 | `118835` | `Mirae-L-M-FundData` | Mirae Asset Large & Midcap Fund | Large & Mid Cap |
-| 10 | `118775` | `Nippon-S-FundData` | Nippon India Small Cap Fund | Small Cap Fund |
+AURA currently brings together ten mutual funds across large-cap, mid-cap, small-cap, and blended categories.
 
----
+| # | Fund | Category | AMFI scheme code |
+|:--:|---|---|:---:|
+| 01 | HDFC Mid-Cap Opportunities Fund | Mid Cap | `118989` |
+| 02 | Nippon India Nifty Smallcap 250 Index Fund | Small Cap Index | `148519` |
+| 03 | Nippon India Large Cap Fund | Large Cap | `118633` |
+| 04 | Motilal Oswal Midcap Fund | Mid Cap | `127042` |
+| 05 | Nippon India Growth Fund | Mid Cap | `118666` |
+| 06 | SBI Large & Midcap Fund | Large & Mid Cap | `119721` |
+| 07 | ICICI Prudential Bluechip Fund | Large Cap | `120586` |
+| 08 | Kotak Emerging Equity Fund | Mid Cap | `119774` |
+| 09 | Mirae Asset Large & Midcap Fund | Large & Mid Cap | `118835` |
+| 10 | Nippon India Small Cap Fund | Small Cap | `118775` |
 
-## 🚀 Setup & Deployment Guide (100% Free)
+## ⛨ Privacy & data boundaries
 
-### Step 1: Install `DashboardApi.gs` in Google Apps Script
+AURA is designed to sit alongside the existing Google Sheets tracker, not replace it.
 
-1. Open your Google Spreadsheet tracking the mutual funds.
-2. In the top menu, go to **Extensions** → **Apps Script**.
-3. In the left files list, click the **+** (Add a file) icon → select **Script**.
-4. Name the new file `DashboardApi.gs`.
-5. Copy and paste the entire contents of `DashboardApi.gs` (located in this repository) into the editor.
-6. In the function dropdown at the top, select **`setupDashboardApiSecret`** and click **Run**.
-   - It automatically checks or generates a secure token and logs the key and value:
-     ```
-     KEY NAME: DASHBOARD_API_SHARED_SECRET
-     SECRET VALUE: MUTUAL_FUND_SECURE_TOKEN_...
-     ```
-   *(Note: Save this secret value. You will paste it into your Netlify dashboard in Step 4).*
-7. Test the data extraction: In the function dropdown, select **`testDashboardApi`** and click **Run**. Check the Execution Log to ensure it logs portfolio valuation and funds correctly.
-8. Click **Deploy** (top right) → **New deployment**:
-   - **Select type**: Click the gear icon ⚙️ → **Web app**.
-   - **Description**: `Mutual Fund Dashboard API (Read-Only)`
-   - **Execute as**: `Me (your Google email)`
-   - **Who has access**: `Anyone` *(Required so Netlify serverless functions can reach the endpoint; protected via the shared secret).*
-9. Click **Deploy**, authorize permissions if prompted, and **copy the Web App URL**:
-   `https://script.google.com/macros/s/AKfycbxXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/exec`
+- **Read-only data access:** the dashboard uses a dedicated `DashboardApi.gs` adapter to retrieve portfolio information. It is designed not to modify sheet values, purchase history, formulas, or existing AMFI automation.
+- **Google identity:** sign-in uses Google Identity Services, with token verification handled by the server-side functions.
+- **Access allowlist:** dashboard access is restricted to Google accounts configured in the authorised email list.
+- **Protected sessions:** authenticated sessions use signed, `HttpOnly`, `Secure`, `SameSite=Lax` cookies.
+- **No separate portfolio database:** Google Sheets remains the source of truth; the dashboard uses a 90-second server-side cache to reduce repeated reads.
 
----
+## ◇ Built with
 
-### Step 2: Create a Free Google OAuth 2.0 Client ID
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| 3D experience | Three.js, React Three Fiber, Drei |
+| Charts & analytics | Recharts |
+| Serverless layer | Netlify Functions |
+| Identity | Google Identity Services |
+| Portfolio data | Google Apps Script, Google Sheets, AMFI NAV data |
 
-To enable secure Google Sign-In with Google Identity Services:
+## ◍ Demo experience
 
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
-2. Create a new project (or select an existing one).
-3. Navigate to **APIs & Services** → **OAuth consent screen**:
-   - User Type: **External**
-   - App Name: `AURA Portfolio Dashboard`
-   - User Support Email: *Your email*
-   - Test Users: Add your personal Google email (and any family members you wish to grant access to).
-4. Navigate to **APIs & Services** → **Credentials**:
-   - Click **+ CREATE CREDENTIALS** → **OAuth client ID**.
-   - Application type: **Web application**.
-   - Name: `AURA Netlify Web App`.
-   - **Authorized JavaScript origins**:
-     - `http://localhost:3000` (for local development preview)
-     - `https://YOUR-SITE-NAME.netlify.app` (your Netlify production URL from Step 3)
-5. Click **Create** and copy your **Client ID** (e.g., `XXXXXXXXXXXX-XXXXXXXXXXXXXXXXXXXXXXXX.apps.googleusercontent.com`).
+AURA includes a **Demo Mode** so the visual dashboard can be explored without connecting live Google credentials. It provides a way to experience the 3D universe, historical charts, and alert matrix independently of the live data connection.
+
+## ⚖️ Important note
+
+AURA is a personal portfolio-visualisation and analytical tool. It is **not** a SEBI-registered investment adviser, and its indicators are not investment recommendations. Mutual fund investments are subject to market risks. Read all scheme-related documents carefully. Past performance is not indicative of future returns.
 
 ---
 
-### Step 3: Deploy to Netlify Free Tier ($0 Cost)
+<div align="center">
 
-#### Option A: Deploy via GitHub (Recommended)
+**AURA** · See the portfolio beyond the numbers.
 
-1. Push this project folder to your GitHub repository:
-   ```bash
-   git init
-   git add .
-   git commit -m "Deploy 3D Mutual Fund Dashboard"
-   git remote add origin https://github.com/YOUR_USERNAME/mutual-fund-3d-portfolio.git
-   git push -u origin main
-   ```
-2. Log in to [Netlify](https://app.netlify.com/) (Free plan).
-3. Click **Add new site** → **Import an existing project** → **GitHub**.
-4. Select your repository.
-5. Build settings are auto-configured via `netlify.toml`:
-   - **Base directory**: *(Leave blank / root)*
-   - **Build command**: `npm run build`
-   - **Publish directory**: `dist`
-   - **Functions directory**: `netlify/functions`
-6. Click **Deploy site**.
+<sub>Designed for clarity. Built for exploration.</sub>
 
-#### Option B: Deploy via Netlify CLI
-
-```bash
-# Install Netlify CLI globally
-npm install -g netlify-cli
-
-# Build and deploy directly
-npm run build
-netlify deploy --prod
-```
-
----
-
-### Step 4: Configure Netlify Environment Variables
-
-In your Netlify Dashboard, go to:
-**Site configuration** → **Environment variables** → **Add a variable** (add each of the following):
-
-| Variable Name | Description | Example |
-|---|---|---|
-| `VITE_GOOGLE_CLIENT_ID` | OAuth Client ID exposed to browser for Google Sign-In | `123456789-abcdefg.apps.googleusercontent.com` |
-| `GOOGLE_CLIENT_ID` | OAuth Client ID used by Netlify Functions to verify token audience | `123456789-abcdefg.apps.googleusercontent.com` |
-| `DASHBOARD_ALLOWED_EMAILS` | Comma-separated list of authorized Google emails | `your.email@gmail.com,family@gmail.com` |
-| `SESSION_SECRET` | 32+ character random string to sign cookies | `3f8a91b2c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9` |
-| `DASHBOARD_API_URL` | Deployed Apps Script Web App URL from Step 1 | `https://script.google.com/macros/s/AKfycb.../exec` |
-| `DASHBOARD_API_SHARED_SECRET` | Secret token logged by `setupDashboardApiSecret()` | `MUTUAL_FUND_SECURE_TOKEN_...` |
-
-> [!TIP]
-> After saving environment variables in Netlify, go to **Deploys** → **Trigger deploy** → **Clear cache and deploy site** to ensure all serverless functions load the fresh environment variables.
-
----
-
-## 🔒 Security & Privacy Guarantees
-
-1. **No External Databases**: No Firebase, Supabase, Redis, or PostgreSQL. Zero data replication outside your Google Sheets account.
-2. **Server-Side Email Allowlist**: Only Google accounts matching `DASHBOARD_ALLOWED_EMAILS` can log in. Unauthorized users are blocked with HTTP 403.
-3. **Stateless HMAC Sessions**: Session tokens are cryptographically signed with HMAC-SHA256 and stored in `HttpOnly; Secure; SameSite=Lax` browser cookies, immune to XSS token theft.
-4. **Protected Apps Script Endpoint**: Requests without the exact `DASHBOARD_API_SHARED_SECRET` are rejected with HTTP 401.
-5. **Strictly Read-Only**: `DashboardApi.gs` does not call `setValue`, `appendRow`, `deleteRow`, or any mutating Google Sheets API. Your historical NAV records, purchase history, formulas, and daily triggers are 100% safe.
-
----
-
-## 💻 Local Development
-
-To run the application locally on your computer:
-
-```bash
-# 1. Install dependencies
-npm install
-
-# 2. Copy environment template
-cp .env.example .env
-
-# 3. Start local development server
-npm run dev
-```
-
-Visit `http://localhost:3000` in your browser. The application includes a **Demo Mode** fallback so you can explore the 3D Universe, historical charts, and alert matrix even before connecting live Google credentials.
-
----
-
-## ⚖️ Statutory Disclaimer
-
-Mutual fund investments are subject to market risks, read all scheme related documents carefully. Past performance is not indicative of future returns. The alerts generated by this tool are mathematical indicators based on 10-day moving average variances and do not constitute SEBI-registered investment advice or recommendations.
+</div>
